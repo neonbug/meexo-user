@@ -36,7 +36,7 @@ class AdminController extends \Neonbug\Common\Http\Controllers\BaseAdminControll
 	
 	public function adminAddPost()
 	{
-		$is_preview = (Request::input('preview') !== null);
+		$is_preview = false; // users don't have public pages
 		
 		$model = $this->getModel();
 		$item = new $model();
@@ -81,7 +81,7 @@ class AdminController extends \Neonbug\Common\Http\Controllers\BaseAdminControll
 	
 	public function adminEditPost($id)
 	{
-		$is_preview = (Request::input('preview') !== null);
+		$is_preview = false; // users don't have public pages
 		
 		$model = $this->getModel();
 		$item = $model::findOrFail($id);

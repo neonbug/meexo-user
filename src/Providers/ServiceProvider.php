@@ -13,7 +13,6 @@ class ServiceProvider extends \Neonbug\Common\Providers\BaseServiceProvider {
 	const PREFIX           = 'user';
 	const ROLE             = 'user';
 	const TABLE_NAME       = 'user';
-	const CONTROLLER       = '\Neonbug\User\Controllers\Controller';
 	const ADMIN_CONTROLLER = '\Neonbug\User\Controllers\AdminController';
 	
 	/**
@@ -26,11 +25,6 @@ class ServiceProvider extends \Neonbug\Common\Providers\BaseServiceProvider {
 		//============
 		//== ASSETS ==
 		//============
-		$this->loadViewsFrom(__DIR__.'/../resources/views', static::PACKAGE_NAME);
-		$this->publishes([
-			__DIR__.'/../resources/views' => base_path('resources/views/vendor/' . static::PACKAGE_NAME),
-		]);
-		
 		$this->loadViewsFrom(__DIR__.'/../resources/admin_views', static::PACKAGE_NAME . '_admin');
 		$this->publishesAdmin([
 			__DIR__.'/../resources/admin_views' => base_path('resources/views/vendor/' . static::PACKAGE_NAME . '_admin'),
@@ -49,40 +43,8 @@ class ServiceProvider extends \Neonbug\Common\Providers\BaseServiceProvider {
 		//============
 		//== ROUTES ==
 		//============
-		$language = App::make('Language');
-		$locale = ($language == null ? Config::get('app.default_locale') : $language->locale);
-		
 		$admin_language = App::make('AdminLanguage');
 		$admin_locale = ($admin_language == null ? Config::get('app.admin_default_locale') : $admin_language->locale);
-		
-		$resource_repo = App::make('ResourceRepository');
-		
-		//frontend
-		Route::group([ 'middleware' => [ 'online' ], 'prefix' => $locale . '/' . 
-			trans(static::PACKAGE_NAME . '::frontend.route.prefix') ], 
-			function($router) use ($locale, $resource_repo, $language)
-		{
-			$router->get('/',             [ 'as' => static::PREFIX . '::index',   'uses' => static::CONTROLLER . '@index' ]);
-			$router->get('index',         [                                       'uses' => static::CONTROLLER . '@index' ]);
-			$router->get('item/{id}',     [ 'as' => static::PREFIX . '::item',    'uses' => static::CONTROLLER . '@item' ]);
-			$router->get('preview/{key}', [ 'as' => static::PREFIX . '::preview', 'uses' => static::CONTROLLER . '@preview' ]);
-			
-			if ($language != null)
-			{
-				$slugs = $resource_repo->getSlugs($language->id_language, static::TABLE_NAME);
-				foreach ($slugs as $slug)
-				{
-					// skip empty slugs
-					if ($slug->value == '') continue;
-					
-					$router->get($slug->value, [ 'as' => static::PREFIX . '::slug::' . $slug->value, 
-						function() use ($slug) {
-						$controller = App::make(static::CONTROLLER);
-						return $controller->callAction('item', [ 'id' => $slug->id_row ]);
-					} ]);
-				}
-			}
-		});
 		
 		//admin
 		Route::group([ 'prefix' => $admin_locale . '/admin/' . static::PREFIX, 
